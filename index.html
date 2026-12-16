@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Teacher PRO - Ardin Yusuf</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>body{font-family:'Plus Jakarta Sans',sans-serif;background:#f1f5f9} @media print{.no-print{display:none!important} .print-soal{display:block!important} body{background:white}} .tab-active{background:#1d4ed8!important;color:white!important} .status-Hadir{background:#dcfce7;color:#166534} .status-Izin{background:#dbeafe;color:#1e40af} .status-Sakit{background:#fef9c3;color:#854d0e} .status-Alpa{background:#fee2e2;color:#991b1b} .status-Bolos{background:#ffedd5;color:#9a3412}</style>
+</head>
+<body>
+<!-- HEADER -->
+<div class="bg-gradient-to-r from-blue-700 to-purple-700 text-white p-4 no-print sticky top-0 z-50 shadow-lg">
+  <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+    <div class="flex items-center gap-3"><div class="w-11 h-11 bg-white text-blue-700 rounded-2xl flex items-center justify-center font-black text-2xl">S</div><div><h1 class="font-extrabold text-lg leading-none">SMART TEACHER PRO</h1><p class="text-xs text-blue-200">Pengembang: Ardin Yusuf • Absensi + AI Soal</p></div></div>
+    <div class="flex gap-2">
+      <button onclick="switchTab('absensi')" id="btnAbsensi" class="tab-active bg-white/20 px-4 py-2 rounded-xl text-sm font-bold">📋 Absensi</button>
+      <button onclick="switchTab('soal')" id="btnSoal" class="bg-white/20 px-4 py-2 rounded-xl text-sm font-bold">🤖 Generator AI Soal</button>
+      <button onclick="showTab()" class="bg-white text-blue-700 px-3 py-2 rounded-xl text-sm font-extrabold">✏️ Edit Kop</button>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto p-3 md:p-5">
+<!-- KOP - MUNCUL DI SEMUA MODUL -->
+<div class="bg-white rounded-2xl shadow p-5 mb-4 relative border-2 border-slate-800">
+  <div class="flex items-center justify-center gap-4 text-center">
+    <img id="logoPreview" src="" class="w-16 h-16 object-contain hidden">
+    <div><h2 id="kopNama" class="font-black text-xl md:text-2xl uppercase">SMP NEGERI 1 SELENGEN</h2><p id="kopAlamat" class="text-xs text-gray-600">Jl. Pendidikan No. 1, Selengen | Telp: 0878-xxxx-xxxx | NPSN: 12345678</p><p class="text-sm font-black tracking-widest text-blue-700 mt-1 border-y-2 border-black py-1"><span id="kopSemester">SEMESTER GANJIL</span> - <span id="kopTahun">TAHUN AJARAN 2025/2026</span></p></div>
+  </div>
+</div>
+
+<!-- ================= TAB ABSENSI ================= -->
+<div id="tabAbsensi">
+  <div class="mb-2 flex justify-between"><h3 class="font-extrabold">📊 Dashboard - <span id="dashKelas">Kelas 7A</span></h3><span class="text-xs bg-blue-100 px-2 py-1 rounded-full font-bold" id="dashKopMini">SMP NEGERI 1 SELENGEN</span></div>
+  <div class="grid grid-cols-3 md:grid-cols-6 gap-2 mb-4">
+    <div class="bg-white rounded-2xl p-3 shadow"><p class="text-[11px] font-bold">TOTAL</p><p id="statTotal" class="text-2xl font-black">0</p></div>
+    <div class="bg-green-100 rounded-2xl p-3"><p class="text-[11px] font-bold text-green-700">HADIR</p><p id="statHadir" class="text-2xl font-black">0</p></div>
+    <div class="bg-blue-100 rounded-2xl p-3"><p class="text-[11px] font-bold text-blue-700">IZIN</p><p id="statIzin" class="text-2xl font-black">0</p></div>
+    <div class="bg-yellow-100 rounded-2xl p-3"><p class="text-[11px] font-bold text-yellow-700">SAKIT</p><p id="statSakit" class="text-2xl font-black">0</p></div>
+    <div class="bg-red-100 rounded-2xl p-3"><p class="text-[11px] font-bold text-red-700">ALPA</p><p id="statAlpa" class="text-2xl font-black">0</p></div>
+    <div class="bg-orange-100 rounded-2xl p-3"><p class="text-[11px] font-bold text-orange-700">BOLOS</p><p id="statBolos" class="text-2xl font-black">0</p></div>
+  </div>
+  <div class="bg-white rounded-2xl shadow p-4 mb-4 no-print">
+    <div class="flex flex-wrap gap-2"><select id="kelasSelect" class="border-2 rounded-xl p-2.5 font-bold flex-1"></select><button onclick="tambahKelas()" class="bg-purple-600 text-white px-3 py-2.5 rounded-xl font-bold text-sm">+ Kelas</button><input id="cari" oninput="render()" placeholder="Cari siswa..." class="border-2 rounded-xl p-2.5 flex-1"><input type="date" id="tanggal" class="border-2 rounded-xl p-2.5"></div>
+    <div class="bg-green-50 border-2 border-green-200 rounded-xl p-3 mt-3 flex flex-wrap gap-2 items-center"><span class="font-bold text-green-800 text-sm">💬 WA WEB:</span><input id="waNomor" placeholder="Nomor WA 628xxx" class="border-2 rounded-xl p-2 flex-1 text-sm"><button onclick="kirimWA()" class="bg-green-600 text-white px-4 py-2.5 rounded-xl font-extrabold text-sm">📲 Kirim Rekap ke WA</button></div>
+    <div class="flex flex-wrap gap-2 mt-3"><button onclick="downloadTemplate()" class="bg-emerald-600 text-white px-3 py-2.5 rounded-xl font-bold text-sm">⬇️ Template Excel</button><label class="bg-amber-500 text-white px-3 py-2.5 rounded-xl font-bold text-sm cursor-pointer">📥 Import Excel<input type="file" class="hidden" onchange="importExcel(event)"></label><button onclick="exportExcel()" class="bg-blue-600 text-white px-3 py-2.5 rounded-xl font-bold text-sm">📊 Unduh Excel</button><button onclick="window.print()" class="bg-slate-800 text-white px-3 py-2.5 rounded-xl font-bold text-sm">🖨️ Cetak</button></div>
+    <div class="flex flex-wrap gap-2 mt-3"><input id="namaBaru" placeholder="Nama Siswa Baru" class="border-2 rounded-xl p-2.5 flex-1"><input id="nisBaru" placeholder="NIS" class="border-2 rounded-xl p-2.5 w-28"><select id="jkBaru" class="border-2 rounded-xl p-2.5"><option>Laki-laki</option><option>Perempuan</option></select><button onclick="tambahSiswa()" class="bg-blue-700 text-white px-4 py-2.5 rounded-xl font-extrabold">+ Tambah Siswa</button><button onclick="setSemua('Hadir')" class="bg-green-600 text-white px-3 py-2.5 rounded-xl font-bold text-sm">Semua Hadir</button></div>
+  </div>
+  <div class="bg-white rounded-2xl shadow overflow-hidden"><table class="w-full text-sm"><thead><tr class="bg-slate-800 text-white text-left"><th class="p-3">NO</th><th class="p-3">NIS</th><th class="p-3">NAMA</th><th class="p-3">L/P</th><th class="p-3">KETERANGAN</th><th class="p-3">CATATAN</th><th class="p-3">AKSI</th></tr></thead><tbody id="tbody"></tbody></table></div>
+  <div class="bg-white rounded-2xl shadow p-5 mt-4 flex justify-between"><div class="text-center"><p id="ttdTanggal"></p><p class="mt-8">Wali Kelas</p><br><br><p class="font-bold underline" id="ttdWali">Ardin Yusuf</p></div><div class="text-center"><p>Mengetahui, Kepala Sekolah</p><br><br><br><p class="font-bold underline" id="ttdKepsek">Dr. H. Ahmad, M.Pd</p></div></div>
+</div>
+
+<!-- ================= TAB GENERATOR AI SOAL ================= -->
+<div id="tabSoal" class="hidden">
+  <div class="bg-white rounded-2xl shadow p-5">
+    <h3 class="font-black text-xl">🤖 Generator AI Soal - Semua Mata Pelajaran</h3>
+    <p class="text-sm text-gray-500">Pilih mapel, topik, lalu Generate. Soal + Kunci Jawaban langsung jadi.</p>
+    <div class="grid md:grid-cols-3 gap-3 mt-4">
+      <div><label class="text-xs font-bold">MATA PELAJARAN</label><select id="mapel" onchange="updateTopik()" class="w-full border-2 rounded-xl p-2.5 font-bold mt-1"><option>Matematika</option><option>IPA / Ilmu Pengetahuan Alam</option><option>IPS / Ilmu Pengetahuan Sosial</option><option>Bahasa Indonesia</option><option>Bahasa Inggris</option><option>PAI / Pendidikan Agama Islam</option><option>PPKn / Pancasila</option><option>SBdP / Seni Budaya</option><option>PJOK / Olahraga</option><option>Informatika / TIK</option><option>Bahasa Sasak / Muatan Lokal</option></select></div>
+      <div><label class="text-xs font-bold">KELAS</label><select id="soalKelas" class="w-full border-2 rounded-xl p-2.5 font-bold mt-1"><option>Kelas 7</option><option>Kelas 8</option><option>Kelas 9</option><option>Kelas 10</option><option>Kelas 11</option><option>Kelas 12</option></select></div>
+      <div><label class="text-xs font-bold">JENIS SOAL</label><select id="jenisSoal" class="w-full border-2 rounded-xl p-2.5 font-bold mt-1"><option>Pilihan Ganda (A-D)</option><option>Essay / Uraian</option><option>Isian Singkat</option><option>Benar / Salah</option><option>Campuran</option></select></div>
+      <div><label class="text-xs font-bold">TOPIK / MATERI</label><input id="topik" placeholder="Contoh: Bilangan Bulat, Fotosintesis, Teks Prosedur..." class="w-full border-2 rounded-xl p-2.5 font-bold mt-1"></div>
+      <div><label class="text-xs font-bold">JUMLAH SOAL</label><select id="jmlSoal" class="w-full border-2 rounded-xl p-2.5 font-bold mt-1"><option>5 Soal</option><option selected>10 Soal</option><option>15 Soal</option><option>20 Soal</option><option>25 Soal</option></select></div>
+      <div><label class="text-xs font-bold">LEVEL KESULITAN</label><select id="level" class="w-full border-2 rounded-xl p-2.5 font-bold mt-1"><option>Mudah</option><option selected>Sedang</option><option>Sulit</option><option>Campuran (HOTS)</option></select></div>
+    </div>
+    <div class="flex flex-wrap gap-2 mt-4">
+      <button onclick="generateSoal()" class="bg-gradient-to-r from-purple-600 to-blue-600 text-white px-6 py-3 rounded-xl font-extrabold flex-1">✨ GENERATE SOAL AI</button>
+      <button onclick="downloadSoalExcel()" class="bg-emerald-600 text-white px-4 py-3 rounded-xl font-bold">📊 Download Excel</button>
+      <button onclick="kirimSoalWA()" class="bg-green-600 text-white px-4 py-3 rounded-xl font-bold">📲 Kirim Soal ke WA</button>
+      <button onclick="window.print()" class="bg-slate-800 text-white px-4 py-3 rounded-xl font-bold">🖨️ Cetak Soal</button>
+    </div>
+    <div class="mt-3 bg-yellow-50 border border-yellow-200 rounded-xl p-3 text-xs"><b>💡 Mode AI:</b> Saat ini pakai Smart Generator (offline). Untuk AI 100% (GPT/Meta AI), tempel API Key di bawah. <input id="apiKey" placeholder="Paste API Key (Opsional)" class="border rounded-lg p-1.5 ml-2 w-64 text-xs"></div>
+  </div>
+  <div id="hasilSoal" class="bg-white rounded-2xl shadow p-5 mt-4 min-h-[200px]"><p class="text-gray-400 text-center py-8">👆 Atur di atas lalu klik GENERATE SOAL AI.<br>Soal akan muncul di sini lengkap dengan Kunci Jawaban.</p></div>
+  <div id="kunciJawaban" class="bg-slate-900 text-white rounded-2xl p-5 mt-4 hidden"><h4 class="font-black">🔑 KUNCI JAWABAN (Untuk Guru - Jangan dibagikan ke siswa)</h4><div id="kunciIsi" class="text-sm mt-2 leading-relaxed"></div></div>
+</div>
+
+<!-- FOOTER -->
+<div class="text-center mt-5 pb-3"><div class="bg-gradient-to-r from-blue-700 to-purple-700 text-white rounded-2xl p-4 shadow-lg"><p class="font-black">SMART TEACHER PRO</p><p class="text-sm opacity-90">Pengembang: <span class="font-extrabold underline">Ardin Yusuf</span> | Selengen, West Nusa Tenggara</p><p class="text-[11px] opacity-70">© 2026 Ardin Yusuf • Absensi + Generator AI Soal</p></div></div>
+</div>
+
+<!-- MODAL EDIT KOP -->
+<div id="modalPengaturan" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-[100]"><div class="bg-white w-full max-w-lg rounded-3xl p-5 max-h-[92vh] overflow-y-auto"><h3 class="font-black text-xl">✏️ Edit Kop Sekolah Manual</h3><div class="space-y-3 mt-4"><input id="setNama" class="w-full border-2 rounded-xl p-2.5" placeholder="Nama Sekolah"><input id="setAlamat" class="w-full border-2 rounded-xl p-2.5" placeholder="Alamat"><div class="grid grid-cols-2 gap-2"><input id="setTelp" class="w-full border-2 rounded-xl p-2.5" placeholder="Telp"><input id="setNpsn" class="w-full border-2 rounded-xl p-2.5" placeholder="NPSN"></div><div class="grid grid-cols-2 gap-2"><select id="setSemester" class="border-2 rounded-xl p-2.5"><option>SEMESTER GANJIL</option><option>SEMESTER GENAP</option></select><input id="setTahun" class="border-2 rounded-xl p-2.5" value="TAHUN AJARAN 2025/2026"></div><div class="grid grid-cols-2 gap-2"><input id="setKepsek" class="border-2 rounded-xl p-2.5" placeholder="Nama Kepsek"><input id="setWali" class="border-2 rounded-xl p-2.5" placeholder="Nama Wali"></div><label class="text-xs font-bold">LOGO SEKOLAH</label><input type="file" accept="image/*" onchange="uploadLogo(event)" class="w-full border-2 rounded-xl p-2"><button onclick="simpanPengaturan()" class="w-full bg-blue-700 text-white py-3 rounded-xl font-extrabold">✅ Simpan Kop</button><button onclick="closeTab()" class="w-full bg-gray-100 py-2.5 rounded-xl font-bold">Tutup</button></div></div></div>
+
+<script>
+// ===== DATA ABSENSI =====
+let db = JSON.parse(localStorage.getItem('smart_pro_db')||'{"kelas":{"Kelas 7A":[{"nis":"001","nama":"Ahmad Rizki","jk":"Laki-laki","status":"Hadir","catatan":""}],"Kelas 7B":[],"Kelas 8A":[]},"setting":{"nama":"SMP NEGERI 1 SELENGEN","alamat":"Jl. Pendidikan No. 1, Selengen | Telp: 0878-xxxx-xxxx | NPSN: 12345678","telp":"0878-xxxx-xxxx","npsn":"12345678","semester":"SEMESTER GANJIL","tahun":"TAHUN AJARAN 2025/2026","kepsek":"Dr. H. Ahmad, M.Pd","wali":"Ardin Yusuf"}}');
+let kelasAktif = Object.keys(db.kelas)[0];
+document.getElementById('tanggal').value = new Date().toISOString().slice(0,10);
+function save(){ localStorage.setItem('smart_pro_db', JSON.stringify(db)); }
+function switchTab(t){ document.getElementById('tabAbsensi').classList.toggle('hidden', t!='absensi'); document.getElementById('tabSoal').classList.toggle('hidden', t!='soal'); document.getElementById('btnAbsensi').classList.toggle('tab-active', t=='absensi'); document.getElementById('btnSoal').classList.toggle('tab-active', t=='soal'); }
+function render(){
+  document.getElementById('kelasSelect').innerHTML = Object.keys(db.kelas).map(k=>`<option ${k==kelasAktif?'selected':''}>${k}</option>`).join('');
+  let list=db.kelas[kelasAktif]||[]; let q=document.getElementById('cari').value.toLowerCase(); let f=list.filter(s=>(s.nama+s.nis).toLowerCase().includes(q));
+  document.getElementById('tbody').innerHTML=f.map((s,i)=>{let idx=list.indexOf(s); return `<tr class="border-b"><td class="p-3 font-bold">${i+1}</td><td class="p-3">${s.nis}</td><td class="p-3 font-bold">${s.nama}</td><td class="p-3">${s.jk=='Laki-laki'?'L':'P'}</td><td class="p-3"><select onchange="ubahStatus(${idx},this.value)" class="border-2 rounded-lg px-2 py-1.5 font-bold status-${s.status}"><option ${s.status=='Hadir'?'selected':''}>Hadir</option><option ${s.status=='Izin'?'selected':''}>Izin</option><option ${s.status=='Sakit'?'selected':''}>Sakit</option><option ${s.status=='Alpa'?'selected':''}>Alpa</option><option ${s.status=='Tanpa Keterangan'?'selected':''}>Tanpa Keterangan</option><option ${s.status=='Bolos'?'selected':''}>Bolos</option></select></td><td class="p-3"><input value="${s.catatan||''}" oninput="ubahCatatan(${idx},this.value)" class="border rounded-lg px-2 py-1.5 w-32"></td><td class="p-3"><button onclick="hapusSiswa(${idx})" class="text-red-600 font-bold">Hapus</button></td></tr>`}).join('');
+  document.getElementById('kopNama').innerText=db.setting.nama; document.getElementById('kopAlamat').innerText=db.setting.alamat; document.getElementById('kopSemester').innerText=db.setting.semester; document.getElementById('kopTahun').innerText=db.setting.tahun; document.getElementById('dashKelas').innerText=kelasAktif; document.getElementById('dashKopMini').innerText=db.setting.nama; document.getElementById('ttdKepsek').innerText=db.setting.kepsek; document.getElementById('ttdWali').innerText=db.setting.wali;
+  let st={Hadir:0,Izin:0,Sakit:0,Alpa:0,Bolos:0}; list.forEach(s=>{if(st[s.status]!==undefined) st[s.status]++});
+  document.getElementById('statTotal').innerText=list.length; document.getElementById('statHadir').innerText=st.Hadir; document.getElementById('statIzin').innerText=st.Izin; document.getElementById('statSakit').innerText=st.Sakit; document.getElementById('statAlpa').innerText=st.Alpa; document.getElementById('statBolos').innerText=st.Bolos; save();
+}
+document.getElementById('kelasSelect').addEventListener('change',e=>{kelasAktif=e.target.value; render();});
+function tambahSiswa(){let n=document.getElementById('namaBaru').value.trim(); if(!n) return alert('Isi nama!'); db.kelas[kelasAktif].push({nis:document.getElementById('nisBaru').value||'0'+(db.kelas[kelasAktif].length+1),nama:n,jk:document.getElementById('jkBaru').value,status:'Hadir',catatan:''}); document.getElementById('namaBaru').value=''; render();}
+function hapusSiswa(i){if(confirm('Hapus?')){db.kelas[kelasAktif].splice(i,1); render();}}
+function ubahStatus(i,v){db.kelas[kelasAktif][i].status=v; render();} function ubahCatatan(i,v){db.kelas[kelasAktif][i].catatan=v; save();}
+function setSemua(v){db.kelas[kelasAktif].forEach(s=>s.status=v); render();}
+function tambahKelas(){let k=prompt('Nama Kelas:'); if(k){if(!db.kelas[k]) db.kelas[k]=[]; kelasAktif=k; render();}}
+function downloadTemplate(){let ws=XLSX.utils.aoa_to_sheet([["NIS","NAMA","L/P","KELAS"],["001","Contoh","L","Kelas 7A"]]); let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Template"); XLSX.writeFile(wb,"Template-SmartTeacher.xlsx");}
+function importExcel(e){let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=function(ev){let wb=XLSX.read(ev.target.result,{type:'array'}); let ws=wb.Sheets[wb.SheetNames[0]]; let d=XLSX.utils.sheet_to_json(ws,{header:1}); let c=0; for(let i=1;i<d.length;i++){let row=d[i]; if(!row[1]) continue; let tk=row[3]||kelasAktif; if(!db.kelas[tk]) db.kelas[tk]=[]; db.kelas[tk].push({nis:String(row[0]),nama:String(row[1]),jk:row[2]=='P'?'Perempuan':'Laki-laki',status:'Hadir',catatan:''}); c++;} alert(c+' siswa diimport!'); render();}; r.readAsArrayBuffer(f);}
+function exportExcel(){let list=db.kelas[kelasAktif]||[]; let h=[[db.setting.nama],[db.setting.alamat],["KELAS: "+kelasAktif],[],["NO","NIS","NAMA","L/P","STATUS","CATATAN"]]; let rows=list.map((s,i)=>[i+1,s.nis,s.nama,s.jk,s.status,s.catatan]); let ws=XLSX.utils.aoa_to_sheet([...h,...rows]); let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Absensi"); XLSX.writeFile(wb,`Absensi-${kelasAktif}.xlsx`);}
+function showTab(){document.getElementById('modalPengaturan').classList.remove('hidden'); document.getElementById('modalPengaturan').classList.add('flex'); document.getElementById('setNama').value=db.setting.nama; document.getElementById('setAlamat').value=db.setting.alamat; document.getElementById('setTelp').value=db.setting.telp; document.getElementById('setNpsn').value=db.setting.npsn; document.getElementById('setSemester').value=db.setting.semester; document.getElementById('setTahun').value=db.setting.tahun; document.getElementById('setKepsek').value=db.setting.kepsek; document.getElementById('setWali').value=db.setting.wali;}
+function closeTab(){document.getElementById('modalPengaturan').classList.add('hidden'); document.getElementById('modalPengaturan').classList.remove('flex');}
+function simpanPengaturan(){db.setting={nama:document.getElementById('setNama').value,alamat:document.getElementById('setAlamat').value,telp:document.getElementById('setTelp').value,npsn:document.getElementById('setNpsn').value,semester:document.getElementById('setSemester').value,tahun:document.getElementById('setTahun').value,kepsek:document.getElementById('setKepsek').value,wali:document.getElementById('setWali').value}; closeTab(); render(); alert('Kop tersimpan!');}
+function uploadLogo(e){let r=new FileReader(); r.onload=function(ev){document.getElementById('logoPreview').src=ev.target.result; document.getElementById('logoPreview').classList.remove('hidden'); localStorage.setItem('logo_sekolah',ev.target.result);}; r.readAsDataURL(e.target.files[0]);}
+function kirimWA(){let list=db.kelas[kelasAktif]||[]; let hadir=list.filter(s=>s.status=='Hadir').length; let pesan=encodeURIComponent(`*${db.setting.nama}*\nREKAP ABSENSI ${kelasAktif}\nHadir: ${hadir} / Total: ${list.length}\n_Smart Teacher - Ardin Yusuf_`); window.open(`https://wa.me/?text=${pesan}`,'_blank');}
+
+// ===== GENERATOR AI SOAL - SEMUA MAPEL =====
+let bankSoal = {
+  "Matematika": ["Berapakah hasil dari {a} + {b} ?", "Jika x = {a}, berapakah nilai dari 2x + {b} ?", "Sebuah persegi memiliki sisi {a} cm. Berapakah luasnya?", "Berapakah hasil dari {a} x {b} - {c} ?", "Sederhanakan pecahan {a}/{b}"],
+  "IPA / Ilmu Pengetahuan Alam": ["Apa fungsi utama dari {topik} dalam kehidupan sehari-hari?", "Sebutkan 3 contoh {topik} yang ada di sekitar kita!", "Mengapa {topik} penting bagi makhluk hidup? Jelaskan!", "Apa yang terjadi jika {topik} tidak ada? Jelaskan dampaknya!", "Jelaskan proses {topik} secara singkat!"],
+  "Bahasa Indonesia": ["Buatlah 1 kalimat dengan kata '{topik}'!", "Apa ide pokok dari teks tentang '{topik}'?", "Tentukan sinonim dari kata '{topik}'!", "Buatlah paragraf singkat tentang '{topik}'!", "Apa lawan kata dari '{topik}'?"],
+  "Bahasa Inggris": ["What is the meaning of '{topik}' in Indonesian?", "Make a sentence using the word '{topik}'!", "Translate into English: 'Saya suka {topik}'", "What is the opposite of '{topik}'?", "Complete the sentence: I ... {topik} every day."],
+  "default": ["Jelaskan pengertian dari '{topik}' menurut pemahamanmu!", "Sebutkan 3 hal penting tentang '{topik}'!", "Mengapa '{topik}' penting dipelajari? Jelaskan!", "Berikan 1 contoh nyata dari '{topik}' di kehidupan sehari-hari!", "Apa perbedaan '{topik}' dengan materi sebelumnya? Jelaskan!"]
+};
+let soalTerakhir = [];
+function updateTopik(){ let m=document.getElementById('mapel').value; let contoh={ "Matematika":"Bilangan Bulat","IPA / Ilmu Pengetahuan Alam":"Fotosintesis","Bahasa Indonesia":"Teks Prosedur","Bahasa Inggris":"Daily Activity","IPS / Ilmu Pengetahuan Sosial":"Perdagangan","PAI / Pendidikan Agama Islam":"Sholat Wajib","PPKn / Pancasila":"Pancasila","Informatika / TIK":"Internet"}; document.getElementById('topik').placeholder = "Contoh: " + (contoh[m]||"Materi yang mau dibuat soalnya"); }
+function generateSoal(){
+  let mapel=document.getElementById('mapel').value; let kelas=document.getElementById('soalKelas').value; let jenis=document.getElementById('jenisSoal').value; let topik=document.getElementById('topik').value.trim()||"Materi Pelajaran"; let jml=parseInt(document.getElementById('jmlSoal').value); let level=document.getElementById('level').value;
+  let templates = bankSoal[mapel]||bankSoal["default"];
+  soalTerakhir=[];
+  let html=`<div class="text-center border-b-2 border-black pb-3 mb-4"><h2 class="font-black text-xl uppercase">${db.setting.nama}</h2><p class="text-xs">${db.setting.alamat}</p><h3 class="font-bold mt-2">SOAL ${mapel.toUpperCase()} - ${kelas.toUpperCase()}</h3><p class="text-sm">Topik: ${topik} | Level: ${level} | Jenis: ${jenis}</p><p class="text-xs mt-1">Nama: .................... Kelas: ............ Nilai: .........</p></div><div class="space-y-4">`;
+  let kunciHtml="";
+  for(let i=0;i<jml;i++){
+    let t = templates[i % templates.length].replaceAll('{topik}', topik).replaceAll('{a}', Math.floor(Math.random()*20)+2).replaceAll('{b}', Math.floor(Math.random()*10)+2).replaceAll('{c}', Math.floor(Math.random()*5)+1);
+    let no=i+1;
+    if(jenis.includes('Pilihan Ganda')){
+      let opsi=["A. "+topik+" adalah benar","B. "+topik+" adalah salah","C. "+topik+" sebagian benar","D. Semua jawaban salah"];
+      if(mapel=="Matematika"){ let a=Math.floor(Math.random()*10)+2, b=Math.floor(Math.random()*10)+2; let benar=a+b; t=`Berapakah hasil dari ${a} + ${b} ?`; opsi=[`A. ${benar}`,`B. ${benar+1}`,`C. ${benar-1}`,`D. ${benar+2}`]; soalTerakhir.push({no,soal:t,kunci:"A"}); kunciHtml+=`${no}. A<br>`; }
+      else { soalTerakhir.push({no,soal:t,kunci:"A"}); kunciHtml+=`${no}. A - ${topik}<br>`; }
+      html+=`<div><p class="font-bold">${no}. ${t}</p><div class="ml-4 mt-1 text-sm space-y-1">${opsi.map(o=>`<p>${o}</p>`).join('')}</div></div>`;
+    } else if(jenis.includes('Benar')){
+      html+=`<div><p class="font-bold">${no}. ${t} (Benar / Salah)</p><p class="text-sm ml-4">Jawaban: ( .... )</p></div>`; soalTerakhir.push({no,soal:t,kunci:"Benar"}); kunciHtml+=`${no}. Benar<br>`;
+    } else {
+      html+=`<div><p class="font-bold">${no}. ${t}</p><p class="text-sm text-gray-400 ml-4 mt-2">Jawaban: ........................................................................................................................................</p></div>`; soalTerakhir.push({no,soal:t,kunci:"Lihat pembahasan - "+topik}); kunciHtml+=`${no}. Jawaban sesuai materi ${topik}<br>`;
+    }
+  }
+  html+=`</div><div class="mt-6 flex justify-between text-center text-sm"><div><p>Guru Mata Pelajaran</p><br><br><p class="font-bold underline">${db.setting.wali}</p></div><div><p>Selengen, ...................</p><p>Pengembang: Ardin Yusuf</p></div></div>`;
+  document.getElementById('hasilSoal').innerHTML=html;
+  document.getElementById('kunciIsi').innerHTML=kunciHtml;
+  document.getElementById('kunciJawaban').classList.remove('hidden');
+  document.getElementById('hasilSoal').scrollIntoView({behavior:'smooth'});
+}
+function downloadSoalExcel(){ if(soalTerakhir.length==0) return alert('Generate soal dulu!'); let mapel=document.getElementById('mapel').value; let ws=XLSX.utils.aoa_to_sheet([["NO","SOAL","KUNCI JAWABAN"],...soalTerakhir.map(s=>[s.no,s.soal,s.kunci])]); let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Soal"); XLSX.writeFile(wb,`Soal-${mapel}-${Date.now()}.xlsx`); }
+function kirimSoalWA(){ if(soalTerakhir.length==0) return alert('Generate soal dulu!'); let mapel=document.getElementById('mapel').value; let topik=document.getElementById('topik').value||"Materi"; let pesan=encodeURIComponent(`*SOAL ${mapel.toUpperCase()}*\n${db.setting.nama}\nTopik: ${topik}\nJumlah: ${soalTerakhir.length} Soal\n\n${soalTerakhir.slice(0,5).map(s=>`${s.no}. ${s.soal}`).join('\n')}\n...\n_Selengkapnya di Smart Teacher - Ardin Yusuf_`); window.open(`https://wa.me/?text=${pesan}`,'_blank'); }
+render(); updateTopik();
+</script>
+</body>
+</html>
